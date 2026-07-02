@@ -9,6 +9,7 @@ type Employee = {
 };
 
 export default function App() {
+  // ✅ EMPLOYEES (24)
   const [employees] = useState<Employee[]>([
     { id: 1, name: "Rohit", email: "rohit1@gmail.com", department: "IT", status: "Active" },
     { id: 2, name: "Amit", email: "amit2@gmail.com", department: "HR", status: "Inactive" },
@@ -38,16 +39,21 @@ export default function App() {
     { id: 24, name: "Sneha", email: "sneha24@gmail.com", department: "Marketing", status: "Active" }
   ]);
 
-  // SEARCH INPUTS
+  // ✅ SEARCH STATES
   const [searchName, setSearchName] = useState("");
   const [searchDept, setSearchDept] = useState("");
   const [searchStatus, setSearchStatus] = useState("");
 
-  // PAGINATION
+  // ✅ PAGINATION
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
 
-  // FILTER LOGIC (NAME + DEPARTMENT + STATUS)
+  // ✅ KPI CALCULATION
+  const totalEmployees = employees.length;
+  const activeEmployees = employees.filter(e => e.status === "Active").length;
+  const inactiveEmployees = employees.filter(e => e.status === "Inactive").length;
+
+  // ✅ FILTER LOGIC
   const filteredEmployees = employees.filter((emp) => {
     const nameMatch = emp.name.toLowerCase().includes(searchName.toLowerCase());
     const deptMatch = emp.department.toLowerCase().includes(searchDept.toLowerCase());
@@ -56,7 +62,7 @@ export default function App() {
     return nameMatch && deptMatch && statusMatch;
   });
 
-  // PAGINATION LOGIC
+  // ✅ PAGINATION LOGIC
   const indexOfLast = currentPage * itemsPerPage;
   const indexOfFirst = indexOfLast - itemsPerPage;
   const currentEmployees = filteredEmployees.slice(indexOfFirst, indexOfLast);
@@ -73,9 +79,32 @@ export default function App() {
 
   return (
     <div style={{ padding: "20px", fontFamily: "Arial" }}>
-      <h2>Employee Dashboard</h2>
+      <h2>Workforce Analytics Dashboard</h2>
 
-      {/* SEARCH BARS */}
+      {/* KPI CARDS */}
+      <div style={{ display: "flex", gap: "15px", marginBottom: "20px" }}>
+        <div style={{ padding: "10px", border: "1px solid black" }}>
+          <h3>Total</h3>
+          <p>{totalEmployees}</p>
+        </div>
+
+        <div style={{ padding: "10px", border: "1px solid green" }}>
+          <h3>Active</h3>
+          <p>{activeEmployees}</p>
+        </div>
+
+        <div style={{ padding: "10px", border: "1px solid red" }}>
+          <h3>Inactive</h3>
+          <p>{inactiveEmployees}</p>
+        </div>
+
+        <div style={{ padding: "10px", border: "1px solid blue" }}>
+          <h3>Showing</h3>
+          <p>{currentEmployees.length}</p>
+        </div>
+      </div>
+
+      {/* SEARCH */}
       <div style={{ marginBottom: "15px" }}>
         <input
           placeholder="Search Name"
@@ -98,7 +127,7 @@ export default function App() {
         />
 
         <input
-          placeholder="Search Status (Active/Inactive)"
+          placeholder="Search Status"
           value={searchStatus}
           onChange={(e) => {
             setSearchStatus(e.target.value);
