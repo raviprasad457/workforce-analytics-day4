@@ -1,191 +1,129 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import "./App.css";
 
-type Employee = {
-  id: number;
-  name: string;
-  email: string;
-  department: string;
-  status: "Active" | "Inactive";
-};
+import AnalyticsCard from "./components/Analytics/AnalyticsCard";
+import ChartContainer from "./components/charts/ChartContainer";
+import BarChart from "./components/charts/BarChart";
+import LineChart from "./components/charts/LineChart";
+import Piechart from "./components/charts/Piechart"; 
+import DonutChart from "./components/charts/DonutChart";
+import SkillAnalytics from "./components/Analytics/SkillAnalytics";
 
-export default function App() {
-  // ✅ EMPLOYEES (24)
-  const [employees] = useState<Employee[]>([
-    { id: 1, name: "Rohit", email: "rohit1@gmail.com", department: "IT", status: "Active" },
-    { id: 2, name: "Amit", email: "amit2@gmail.com", department: "HR", status: "Inactive" },
-    { id: 3, name: "John", email: "john3@gmail.com", department: "Finance", status: "Active" },
-    { id: 4, name: "Sara", email: "sara4@gmail.com", department: "Marketing", status: "Inactive" },
-    { id: 5, name: "Vikram", email: "vikram5@gmail.com", department: "IT", status: "Active" },
-    { id: 6, name: "Anita", email: "anita6@gmail.com", department: "HR", status: "Active" },
-    { id: 7, name: "Kiran", email: "kiran7@gmail.com", department: "Finance", status: "Inactive" },
-    { id: 8, name: "Neha", email: "neha8@gmail.com", department: "Marketing", status: "Active" },
+function App() {
+  // Track which tab is currently selected
+  const [activeTab, setActiveTab] = useState("Dashboard");
 
-    { id: 9, name: "Arjun", email: "arjun9@gmail.com", department: "IT", status: "Active" },
-    { id: 10, name: "Pooja", email: "pooja10@gmail.com", department: "HR", status: "Inactive" },
-    { id: 11, name: "Rahul", email: "rahul11@gmail.com", department: "Finance", status: "Active" },
-    { id: 12, name: "Meera", email: "meera12@gmail.com", department: "Marketing", status: "Inactive" },
-    { id: 13, name: "Suresh", email: "suresh13@gmail.com", department: "IT", status: "Active" },
-    { id: 14, name: "Divya", email: "divya14@gmail.com", department: "HR", status: "Active" },
-    { id: 15, name: "Ravi", email: "ravi15@gmail.com", department: "Finance", status: "Inactive" },
-    { id: 16, name: "Lakshmi", email: "lakshmi16@gmail.com", department: "Marketing", status: "Active" },
-
-    { id: 17, name: "Naveen", email: "naveen17@gmail.com", department: "IT", status: "Active" },
-    { id: 18, name: "Swathi", email: "swathi18@gmail.com", department: "HR", status: "Inactive" },
-    { id: 19, name: "Karthik", email: "karthik19@gmail.com", department: "Finance", status: "Active" },
-    { id: 20, name: "Priya", email: "priya20@gmail.com", department: "Marketing", status: "Inactive" },
-    { id: 21, name: "Manoj", email: "manoj21@gmail.com", department: "IT", status: "Active" },
-    { id: 22, name: "Anjali", email: "anjali22@gmail.com", department: "HR", status: "Active" },
-    { id: 23, name: "Rakesh", email: "rakesh23@gmail.com", department: "Finance", status: "Inactive" },
-    { id: 24, name: "Sneha", email: "sneha24@gmail.com", department: "Marketing", status: "Active" }
-  ]);
-
-  // ✅ SEARCH STATES
-  const [searchName, setSearchName] = useState("");
-  const [searchDept, setSearchDept] = useState("");
-  const [searchStatus, setSearchStatus] = useState("");
-
-  // ✅ PAGINATION
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 8;
-
-  // ✅ KPI CALCULATION
-  const totalEmployees = employees.length;
-  const activeEmployees = employees.filter(e => e.status === "Active").length;
-  const inactiveEmployees = employees.filter(e => e.status === "Inactive").length;
-
-  // ✅ FILTER LOGIC
-  const filteredEmployees = employees.filter((emp) => {
-    const nameMatch = emp.name.toLowerCase().includes(searchName.toLowerCase());
-    const deptMatch = emp.department.toLowerCase().includes(searchDept.toLowerCase());
-    const statusMatch = emp.status.toLowerCase().includes(searchStatus.toLowerCase());
-
-    return nameMatch && deptMatch && statusMatch;
+  // Style helper for the sidebar links
+  const getNavLinkStyle = (tabName: string) => ({
+    padding: "10px 15px",
+    cursor: "pointer",
+    backgroundColor: activeTab === tabName ? "#4f46e5" : "transparent",
+    color: activeTab === tabName ? "#ffffff" : "#333",
+    borderRadius: "8px",
+    marginBottom: "5px",
+    transition: "all 0.2s ease",
+    fontWeight: activeTab === tabName ? "bold" : "normal",
+    listStyleType: "none"
   });
 
-  // ✅ PAGINATION LOGIC
-  const indexOfLast = currentPage * itemsPerPage;
-  const indexOfFirst = indexOfLast - itemsPerPage;
-  const currentEmployees = filteredEmployees.slice(indexOfFirst, indexOfLast);
-
-  const totalPages = Math.ceil(filteredEmployees.length / itemsPerPage);
-
-  const nextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-  };
-
-  const prevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
-  };
-
   return (
-    <div style={{ padding: "20px", fontFamily: "Arial" }}>
-      <h2>Workforce Analytics Dashboard</h2>
+    <div className="app">
+      <aside className="sidebar">
+        <h2>Workforce OS</h2>
 
-      {/* KPI CARDS */}
-      <div style={{ display: "flex", gap: "15px", marginBottom: "20px" }}>
-        <div style={{ padding: "10px", border: "1px solid black" }}>
-          <h3>Total</h3>
-          <p>{totalEmployees}</p>
-        </div>
+        <ul style={{ padding: 0, margin: 0 }}>
+          <li style={getNavLinkStyle("Dashboard")} onClick={() => setActiveTab("Dashboard")}>
+            Dashboard
+          </li>
+          <li style={getNavLinkStyle("Analytics")} onClick={() => setActiveTab("Analytics")}>
+            Analytics
+          </li>
+          <li style={getNavLinkStyle("Team Directory")} onClick={() => setActiveTab("Team Directory")}>
+            Team Directory
+          </li>
+          <li style={getNavLinkStyle("Settings")} onClick={() => setActiveTab("Settings")}>
+            Settings
+          </li>
+        </ul>
+      </aside>
 
-        <div style={{ padding: "10px", border: "1px solid green" }}>
-          <h3>Active</h3>
-          <p>{activeEmployees}</p>
-        </div>
+      <main className="main">
+        {/* VIEW 1: DASHBOARD */}
+        {activeTab === "Dashboard" && (
+          <>
+            <h1>Dashboard</h1>
+            <p style={{ color: "#666", marginBottom: "20px" }}>
+              Real-time metrics, filtered insights, and team trends.
+            </p>
 
-        <div style={{ padding: "10px", border: "1px solid red" }}>
-          <h3>Inactive</h3>
-          <p>{inactiveEmployees}</p>
-        </div>
+            <div className="cards">
+              <AnalyticsCard title="Total Headcount" value="5" change="+4.2%" />
+              <AnalyticsCard title="Active Count" value="5" change="+12.5%" />
+              <AnalyticsCard title="New Hires (90 Days)" value="0" change="+3.1%" />
+              <AnalyticsCard title="Attrition Rate" value="0%" change="0%" />
+            </div>
 
-        <div style={{ padding: "10px", border: "1px solid blue" }}>
-          <h3>Showing</h3>
-          <p>{currentEmployees.length}</p>
-        </div>
-      </div>
+            <div className="chart-grid">
+              <ChartContainer title="Employees by Department">
+                <BarChart />
+              </ChartContainer>
 
-      {/* SEARCH */}
-      <div style={{ marginBottom: "15px" }}>
-        <input
-          placeholder="Search Name"
-          value={searchName}
-          onChange={(e) => {
-            setSearchName(e.target.value);
-            setCurrentPage(1);
-          }}
-          style={{ marginRight: "10px", padding: "6px" }}
-        />
+              <ChartContainer title="Employee Summary">
+                <Piechart /> 
+              </ChartContainer>
 
-        <input
-          placeholder="Search Department"
-          value={searchDept}
-          onChange={(e) => {
-            setSearchDept(e.target.value);
-            setCurrentPage(1);
-          }}
-          style={{ marginRight: "10px", padding: "6px" }}
-        />
+              <ChartContainer title="Monthly Growth">
+                <LineChart />
+              </ChartContainer>
 
-        <input
-          placeholder="Search Status"
-          value={searchStatus}
-          onChange={(e) => {
-            setSearchStatus(e.target.value);
-            setCurrentPage(1);
-          }}
-          style={{ padding: "6px" }}
-        />
-      </div>
+              <ChartContainer title="Employees by Role">
+                <DonutChart />
+              </ChartContainer>
 
-      {/* TABLE */}
-      <table border={1} cellPadding={10} style={{ borderCollapse: "collapse" }}>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Department</th>
-            <th>Status</th>
-          </tr>
-        </thead>
+              <ChartContainer title="Skill Analytics">
+                <SkillAnalytics />
+              </ChartContainer>
+            </div>
+          </>
+        )}
 
-        <tbody>
-          {currentEmployees.length > 0 ? (
-            currentEmployees.map((emp) => (
-              <tr key={emp.id}>
-                <td>{emp.id}</td>
-                <td>{emp.name}</td>
-                <td>{emp.email}</td>
-                <td>{emp.department}</td>
-                <td style={{ color: emp.status === "Active" ? "green" : "red" }}>
-                  {emp.status}
-                </td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={5} style={{ textAlign: "center" }}>
-                No employees found
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+        {/* VIEW 2: ANALYTICS */}
+        {activeTab === "Analytics" && (
+          <>
+            <h1>Analytics Deep Dive</h1>
+            <p style={{ color: "#666", marginBottom: "20px" }}>Comprehensive structural break-down of skills and historical data pipelines.</p>
+            <div className="chart-grid" style={{ gridTemplateColumns: "1fr" }}>
+              <ChartContainer title="Skill Analytics Matrix">
+                <SkillAnalytics />
+              </ChartContainer>
+            </div>
+          </>
+        )}
 
-      {/* PAGINATION */}
-      <div style={{ marginTop: "15px" }}>
-        <button onClick={prevPage} disabled={currentPage === 1}>
-          Previous
-        </button>
+        {/* VIEW 3: TEAM DIRECTORY */}
+        {activeTab === "Team Directory" && (
+          <>
+            <h1>Team Directory</h1>
+            <p style={{ color: "#666", marginBottom: "20px" }}>Manage and view profiles for your current active counts.</p>
+            <div style={{ background: "#fff", padding: "20px", borderRadius: "16px", boxShadow: "0 3px 12px rgba(0,0,0,0.05)" }}>
+              <p>👥 Directory interface content and employee grids display here.</p>
+            </div>
+          </>
+        )}
 
-        <span style={{ margin: "0 10px" }}>
-          Page {currentPage} of {totalPages}
-        </span>
-
-        <button onClick={nextPage} disabled={currentPage === totalPages}>
-          Next
-        </button>
-      </div>
+        {/* VIEW 4: SETTINGS */}
+        {activeTab === "Settings" && (
+          <>
+            <h1>Settings</h1>
+            <p style={{ color: "#666", marginBottom: "20px" }}>Configure database configurations, strict layouts, and profile defaults.</p>
+            <div style={{ background: "#fff", padding: "20px", borderRadius: "16px", boxShadow: "0 3px 12px rgba(0,0,0,0.05)" }}>
+              <p>⚙️ System configuration fields display here.</p>
+            </div>
+          </>
+        )}
+      </main>
     </div>
   );
 }
+
+export default App;
